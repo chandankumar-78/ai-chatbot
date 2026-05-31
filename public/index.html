@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MindGlow - A fully secure, local mental health companion and weather-aware depression checker.">
+  <title>MindGlow | Empathetic Mental Health Chatbot</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🧠</div>
+      <h1>MindGlow</h1>
+    </div>
+    <div class="header-actions">
+      <span id="vault-status-badge" class="severity-label severity-minimal hidden" style="font-size: 0.8rem; margin-bottom: 0;">
+        🔒 Private Vault Locked
+      </span>
+      <button id="lock-vault-btn" class="btn hidden">
+        Lock Vault
+      </button>
+    </div>
+  </header>
+
+  <!-- Main View Area -->
+  <main>
+    
+    <!-- SECTION 1: LOCK SCREEN (PIN Vault Portal) -->
+    <div id="lock-screen" class="screen active">
+      <div class="glass-panel lock-card">
+        <div class="lock-icon" id="lock-status-icon">🔐</div>
+        <h2 id="lock-title">Private Wellness Vault</h2>
+        <p id="lock-subtitle">To ensure absolute privacy, your chat history and scores are encrypted in your browser using a personal PIN. Setup your secure 4-digit PIN below to initialize.</p>
+        
+        <!-- PIN Input fields -->
+        <div class="pin-input-container">
+          <input type="password" maxlength="1" class="pin-digit" id="pin-1" autocomplete="off" inputmode="numeric">
+          <input type="password" maxlength="1" class="pin-digit" id="pin-2" autocomplete="off" inputmode="numeric" disabled>
+          <input type="password" maxlength="1" class="pin-digit" id="pin-3" autocomplete="off" inputmode="numeric" disabled>
+          <input type="password" maxlength="1" class="pin-digit" id="pin-4" autocomplete="off" inputmode="numeric" disabled>
+        </div>
+
+        <button id="unlock-btn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.8rem;">
+          Access Vault
+        </button>
+
+        <div id="lock-error-msg" class="lock-error"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: WORKSPACE SCREEN (Dual Pane Dashboard + Chat) -->
+    <div id="app-screen" class="screen">
+      
+      <!-- PANE A: Wellness Dashboard -->
+      <div class="dashboard-pane glass-panel">
+        
+        <div class="pane-header">
+          <h2>📊 Wellness Dashboard</h2>
+        </div>
+
+        <div class="pane-scrollable">
+          
+          <!-- Wellness Scale Widget -->
+          <div class="metric-card">
+            <div class="wellness-gauge-wrapper">
+              <div class="canvas-container">
+                <canvas id="gauge-canvas" width="200" height="110"></canvas>
+                <div class="gauge-value" id="gauge-score-display">--<span>/27</span></div>
+              </div>
+              <div id="severity-badge" class="severity-label severity-minimal">No Assessment Yet</div>
+              <p id="severity-explanation" class="severity-desc">Begin a check-in with Aura on the right to discover your depression level and receive support.</p>
+            </div>
+          </div>
+
+          <!-- Environment/Weather Card -->
+          <div class="metric-card">
+            <div class="weather-title">🌍 Local Environment</div>
+            <div id="weather-content-area" style="margin-top: 0.75rem;">
+              
+              <!-- Initial Load / Detect Prompt -->
+              <div id="weather-initial" style="text-align: center; padding: 1rem 0;">
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                  Aura can customize suggestions based on your local weather and likes.
+                </p>
+                <button id="detect-weather-btn" class="btn btn-accent">
+                  🛰️ Detect Geolocation & Weather
+                </button>
+              </div>
+
+              <!-- Loading Indicator -->
+              <div id="weather-loading" class="weather-loader" style="display: none;">
+                <div class="spinner"></div>
+                <span style="font-size: 0.8rem; color: var(--text-secondary);">Querying satellites...</span>
+              </div>
+
+              <!-- Loaded Weather Display -->
+              <div id="weather-loaded" class="weather-card" style="display: none;">
+                <div class="weather-info">
+                  <div class="weather-status" id="weather-desc">Cloudy</div>
+                  <div class="weather-details">
+                    <span>Humidity: <strong id="weather-humidity">--%</strong></span>
+                    <span>Wind: <strong id="weather-wind">-- km/h</strong></span>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <div class="weather-temp" id="weather-temp-display">--°C</div>
+                  <div class="weather-icon-box" id="weather-emoji-icon">☁️</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- AI Guided Wellness Suggestions -->
+          <div class="metric-card">
+            <div class="weather-title" style="margin-bottom: 0.75rem;">✨ Aura's Suggestion Engine</div>
+            <div id="ai-suggestions-container">
+              <p style="font-size: 0.85rem; color: var(--text-secondary); font-style: italic; text-align: center; padding: 1rem 0;">
+                Complete your check-in with Aura to populate customized Suggestions.
+              </p>
+            </div>
+          </div>
+
+          <!-- User Alignment / Preferences Panel -->
+          <div class="metric-card">
+            <div class="weather-title" style="margin-bottom: 0.75rem;">⚙️ Wellness Alignment</div>
+            <div class="preferences-grid">
+              
+              <div class="preference-select-group">
+                <label for="pref-comfort-food">Comfort Beverage/Food:</label>
+                <select id="pref-comfort-food" class="preference-dropdown">
+                  <option value="a hot chocolate">☕ Hot Chocolate</option>
+                  <option value="a soothing chamomile tea">🍵 Chamomile Tea</option>
+                  <option value="a warm cup of soup">🍲 Warm Soup</option>
+                  <option value="some chilled fresh berries">🍓 Fresh Berries</option>
+                </select>
+              </div>
+
+              <div class="preference-select-group">
+                <label for="pref-indoor-hobby">Cozy Indoor Hobby:</label>
+                <select id="pref-indoor-hobby" class="preference-dropdown">
+                  <option value="reading a comforting novel">📚 Reading</option>
+                  <option value="painting or sketching a canvas">🎨 Drawing/Painting</option>
+                  <option value="listening to a warm acoustic playlist">🎵 Listening to Music</option>
+                  <option value="doing a 10-minute quiet meditation">🧘 Meditation/Yoga</option>
+                </select>
+              </div>
+
+              <div class="preference-select-group">
+                <label for="pref-outdoor-activity">Gentle Outdoor Activity:</label>
+                <select id="pref-outdoor-activity" class="preference-dropdown">
+                  <option value="taking a peaceful walk through a nearby park">🚶 Nature Walk</option>
+                  <option value="cycling gently around your quiet block">🚲 Light Cycling</option>
+                  <option value="sitting on a comfortable bench to feel the breeze">🪑 Sitting Outside</option>
+                  <option value="doing some slow, light outdoor stretching">🌸 Slow Stretching</option>
+                </select>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Encrypted History Log -->
+          <div class="metric-card">
+            <div class="weather-title" style="margin-bottom: 0.75rem;">📜 Encrypted Vault Logs</div>
+            <div id="history-log-list" class="history-list">
+              <p style="font-size: 0.8rem; color: var(--text-muted); font-style: italic; text-align: center; padding: 0.5rem 0;">No previous checks recorded in local vault.</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+              <button id="wipe-vault-btn" class="btn btn-danger" style="flex: 1; justify-content: center; font-size: 0.8rem; padding: 0.4rem;">
+                ⚠️ Wipe Vault Data
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PANE B: Empathy Chatroom -->
+      <div class="chat-pane glass-panel">
+        
+        <div class="pane-header">
+          <h2>💬 Aura Companion</h2>
+          <button id="new-assessment-btn" class="btn btn-primary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">
+            New Check-In
+          </button>
+        </div>
+
+        <div class="chat-window">
+          
+          <!-- Message Feed -->
+          <div class="chat-messages" id="chat-messages-box">
+            <!-- Messages are programmatically safely appended here -->
+          </div>
+
+          <!-- Quick Replies options -->
+          <div class="quick-replies-area" id="chat-quick-replies-box">
+            <!-- Programmatic quick reply pills -->
+          </div>
+
+          <!-- Message input bar -->
+          <form id="chat-input-form" class="chat-input-bar">
+            <input type="text" id="chat-user-textbox" class="chat-input" placeholder="Type a message..." autocomplete="off">
+            <button type="submit" class="btn btn-accent">Send ➔</button>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Script Declarations -->
+  <script src="/js/crypto.js"></script>
+  <script src="/js/weather.js"></script>
+  <script src="/js/chatbot.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
